@@ -78,7 +78,7 @@ ul.article-list .meta { font-size:12.5px; color:var(--muted); margin-top:4px; }
 @media (max-width:860px) { .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:520px) { .category-grid { grid-template-columns:1fr; } .cat-desc { min-height:0; } }
 /* Article page */
-.article-nav { margin:18px 0 0; font-size:14px; padding-top:130px;
+.article-nav { margin:18px 0 0; font-size:14px; padding-top:168px;
                display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .article-nav .docx-download { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
   padding:7px 14px; border-radius:8px; background:var(--accent); color:#fff; font-weight:600;
@@ -122,25 +122,27 @@ article.article-body blockquote { border-left:4px solid var(--accent); margin-le
                    background:var(--accent-soft); border:1px solid var(--accent); border-radius:8px;
                    font-weight:600; text-decoration:none; }
 .attachment-link:hover { background:#dbeafe; text-decoration:none; }
-/* Top-left shortcut icons: Fault Tree + Protocol Converter + LoRaWAN Parser (stacked vertically) */
-.fault-tree-link, .protocol-link, .lorawan-link { position:fixed; left:22px; top:14px; bottom:auto; z-index:900;
+/* Top-left shortcut icons: Fault Tree + Americas FAQ + Protocol Converter + LoRaWAN Parser (stacked vertically) */
+.fault-tree-link, .americas-link, .protocol-link, .lorawan-link { position:fixed; left:22px; top:14px; bottom:auto; z-index:900;
                    display:inline-flex; align-items:center; gap:9px;
                    padding:9px 14px 9px 11px; border-radius:999px;
                    background:#fff; border:1px solid #bfdbfe; color:#1d4ed8;
                    box-shadow:0 6px 20px rgba(30,58,138,.18);
                    font-size:13px; font-weight:700; line-height:1; text-decoration:none;
                    transition:transform .18s ease, box-shadow .18s ease, background .18s ease; }
-.protocol-link { top:52px; }
-.lorawan-link { top:90px; }
+.americas-link { top:52px; }
+.protocol-link { top:90px; }
+.lorawan-link { top:128px; }
 /* Home page: fault tree icon aligns horizontally with the search box */
 body.home .fault-tree-link { top:224px; }
-body.home .protocol-link { top:265px; }
-body.home .lorawan-link { top:306px; }
-.fault-tree-link:hover, .protocol-link:hover, .lorawan-link:hover { transform:translateY(-2px); background:#eff6ff;
+body.home .americas-link { top:265px; }
+body.home .protocol-link { top:306px; }
+body.home .lorawan-link { top:347px; }
+.fault-tree-link:hover, .americas-link:hover, .protocol-link:hover, .lorawan-link:hover { transform:translateY(-2px); background:#eff6ff;
                          box-shadow:0 10px 26px rgba(30,58,138,.25); text-decoration:none; }
-.fault-tree-link svg, .protocol-link svg, .lorawan-link svg { flex:none; }
+.fault-tree-link svg, .americas-link svg, .protocol-link svg, .lorawan-link svg { flex:none; }
 @media (max-width:520px) {
-  .fault-tree-link, .protocol-link, .lorawan-link { padding:10px; left:16px; }
+  .fault-tree-link, .americas-link, .protocol-link, .lorawan-link { padding:10px; left:16px; }
 }
 .attachment-icon { font-size:16px; }
 .article-end { text-align:center; }
@@ -231,6 +233,7 @@ document.addEventListener('keydown', function(e) {
 });
 </script>
 <a class="fault-tree-link" href="https://1914439781charles-eng.github.io/fault-tree-center/" target="_blank" rel="noopener noreferrer" title="Milesight问题排查故障树" aria-label="Milesight问题排查故障树"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/></svg><span>Milesight问题排查故障树</span></a>
+<a class="americas-link" href="https://milesight.feishu.cn/wiki/O1g9weTImikk77kbNtYcksGWn3d" target="_blank" rel="noopener noreferrer" title="美洲区域高频问题" aria-label="美洲区域高频问题"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.7 5.5 3.7 9s-1.3 6.5-3.7 9c-2.4-2.5-3.7-5.5-3.7-9S9.6 5.5 12 3z"/></svg><span>美洲区域高频问题</span></a>
 <a class="protocol-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/protocol-converter.html" title="协议转换" aria-label="协议转换"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>协议转换</span></a>
 <a class="lorawan-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/lorawan-packet-parser.html" title="LoRaWAN数据包解析" aria-label="LoRaWAN数据包解析"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>LoRaWAN数据包解析</span></a>
 </body>
