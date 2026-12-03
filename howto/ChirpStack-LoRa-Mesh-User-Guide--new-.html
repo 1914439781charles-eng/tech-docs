@@ -557,8 +557,9 @@ Sending event</td>
 </colgroup>
 <tbody>
 <tr>
-<td style="text-align: left;">docker rm -f chirpstack-mesh<br />
-reboot</td>
+<td style="text-align: left;"><p>①docker rm -f chirpstack-mesh</p>
+<p>②sed -i 's/^udp_bind =.*/udp_bind = "0.0.0.0:1700"/' /etc/lora-gateway-bridge/lora-gateway-bridge.toml</p>
+<p>③reboot</p></td>
 </tr>
 </tbody>
 </table>
