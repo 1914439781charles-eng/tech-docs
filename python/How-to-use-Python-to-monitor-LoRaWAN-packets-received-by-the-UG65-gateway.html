@@ -180,7 +180,11 @@ footer.site-footer { text-align:center; color:var(--muted); font-size:12.5px; ma
 <div class="container">
 <div class="article-nav"><a href="../index.html">&larr; Back to Home</a> &middot; <span class="badge badge-python">Python</span><a class="docx-download" href="../downloads/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway.docx" download="How to use Python to monitor LoRaWAN packets received by the UG65 gateway.docx" title="下载原始 Word 文档"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 20h16"/></svg><span>下载 Word 文档</span></a></div>
 <article class="article-body">
-<figure class="doc-cover"><div class="cover-page" style="aspect-ratio:11906/16838"><img class="art" src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/art-311866bf.jpeg" alt="" style="left:0.017%;top:0.000%;width:100.076%"><span class="tx" style="left:10.547%;top:67.506%;font-size:4.374cqw;color:#5b9bd5">How to use Python to observe the LoRaWAN </span><span class="tx" style="left:11.514%;top:73.064%;font-size:4.374cqw;color:#5b9bd5">data packets received by the UG65 gateway </span></div></figure><table>
+<p>How to use Python to observe the LoRaWAN data packets received by the UG65 gateway</p>
+<figure>
+<img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image4.jpeg" style="width:8.27431in;height:11.70625in" alt="C:/Users/Iris/Desktop/完整word/word模板竖版_英文.jpgword模板竖版_英文" />
+</figure>
+<table>
 <colgroup>
 <col style="width: 14%" />
 <col style="width: 19%" />
@@ -201,11 +205,28 @@ footer.site-footer { text-align:center; color:var(--muted); font-size:12.5px; ma
 <td>Charles</td>
 </tr>
 </tbody>
-</table><h1 id="description">Description</h1><p>Currently, the Milesight UR35 does not support sending the DI status to an HTTP server via HTTP directly. However, you can achieve this functionality using Python.</p><h1 id="requirement">Requirement</h1><ul>
-<li><p>Milesight UR35</p></li>
-<li><p>mSD card/SSD module</p></li>
-<li><p>Milesight Router Python SDK</p></li>
-</ul><h1 id="configuration">Configuration</h1><p><strong>Step 1:</strong> Enter the configuration page of the UR35 and enable the DI function.</p><p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image5.png" style="width:6.21875in;height:3.10278in" alt="IMG_256" /></p><h2 id="step-2-please-refer-to-this-document-to-install-python-sdk-httpssupport.milesight-iot.comsupportsolutionsarticles73000514211-how-to-install-python-sdk-and-read-log">Step 2: Please refer to this document to install python SDK: <a href="https://support.milesight-iot.com/support/solutions/articles/73000514211-how-to-install-python-sdk-and-read-log"><u>https://support.milesight-iot.com/support/solutions/articles/73000514211-how-to-install-python-sdk-and-read-log</u></a></h2><h2 id="step-3-download-the-attached-python-app-and-unzip-it.-find-the-main.py-file-and-modify-the-following-parameters.">Step 3: Download the attached Python APP and unzip it. Find the main.py file and modify the following parameters.</h2><p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image6.png" style="width:6.25903in;height:2.9875in" alt="IMG_256" /></p><p><strong>Step 4:</strong> Import the modified Python APP and enable AppManager.</p><p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image7.png" style="width:6.19861in;height:3.09306in" alt="IMG_256" /></p><p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image8.png" style="width:6.29097in;height:3.13889in" alt="IMG_256" /></p><p><strong>Step 5:</strong> Go to <strong>APP -&gt; Python -&gt; Python</strong>, click <strong>View</strong> and enter Supervisor page, the default username and password is: pyapp/py123456app.</p><p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image9.png" style="width:6.06597in;height:1.66875in" alt="IMG_256" /></p><p><strong>Step 6:</strong> According to the above configuration, I received DI port status notifications from the UR35 on my HTTP server, where the number 1 indicates that the current DI port is at a high level, and the number 0 indicates that the current DI port is at a low level.</p><p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image10.png" style="width:6.16528in;height:3.16736in" alt="IMG_256" /></p><p>Python App: <a class="attachment-link" href="../assets/attachments/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/http_send.zip" download="http_send.zip"><span class="attachment-icon">&#128206;</span> Download http_send.zip</a></p>
+</table>
+<h1 id="description">Description</h1>
+<p>Milesight UG gateways support powerful Python capabilities. This document will guide you through using Python to turn the UG gateway into a LoRaWAN packet-forwarding server, so that users can observe the packet-forwarding traffic of the UG in real time.</p>
+<h1 id="requirement">Requirement</h1>
+<ul>
+<li><p>Milesight UG6x/UG56</p></li>
+<li><p>Milesight Python SDK</p></li>
+</ul>
+<h1 id="configuration">Configuration</h1>
+<p><strong>Step 1:</strong> Start by downloading the Python SDK for UG gateways from the Milesight website(<a href="https://www.milesight.com/support/resources/firmware">Milesight Firmware &amp; SDK</a>), then upload it to your UG gateway.</p>
+<p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image5.png" style="width:6.51458in;height:3.23056in" alt="IMG_256" /></p>
+<p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image6.png" style="width:6.68611in;height:3.31528in" alt="IMG_256" /></p>
+<h2 id="step-2-download-the-attached-python-app-and-upload-it.">Step 2: Download the attached Python APP and upload it.</h2>
+<p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image7.png" style="width:6.13681in;height:3.04306in" alt="IMG_256" /></p>
+<p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image8.png" style="width:6.25833in;height:3.10347in" alt="IMG_256" /></p>
+<p><strong>Step 3:</strong> Enable AppManager.</p>
+<p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image9.png" style="width:5.97986in;height:2.96528in" alt="IMG_256" /></p>
+<p><strong>Step 4:</strong> Go to <strong>APP -&gt; Python -&gt; Python</strong>, click <strong>View</strong> and enter Supervisor page, the default username and password is: pyapp/py123456app.</p>
+<p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image10.png" style="width:5.5125in;height:1.40069in" alt="IMG_256" /></p>
+<p><strong>Step 5:</strong> Users can observe the gateway's current LoRaWAN packet-forwarding traffic by entering &lt;UG gateway IP&gt;:333 in a browser on a computer on the same LAN as the gateway. Since my UG56 gateway's IP address is 192.168.45.68, I can view the current LoRaWAN packet-forwarding log by entering 192.168.45.68:333 in my browser.</p>
+<p><img src="../assets/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/media/image11.png" style="width:5.72014in;height:2.95486in" alt="IMG_256" /></p>
+<p>Python App: <a class="attachment-link" href="../assets/attachments/python/How-to-use-Python-to-monitor-LoRaWAN-packets-received-by-the-UG65-gateway/LoRaWAN_Packet_Forwarder_Monitoring.zip" download="LoRaWAN_Packet_Forwarder_Monitoring.zip"><span class="attachment-icon">&#128206;</span> Download LoRaWAN_Packet_Forwarder_Monitoring.zip</a></p>
 
 </article>
 <footer class="site-footer">Milesight产品技术方案知识库</footer>
