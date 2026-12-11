@@ -224,7 +224,7 @@ h2.sec { font-size:16px; margin:24px 0 4px; }
 <option value="base64">Base64</option>
 </select>
 </div>
-<textarea id="phy" spellcheck="false" placeholder="粘贴 Hex（空格自动去除，可含 0x）或 Base64 密文，例如 40B0000001020304... 或 QMAAAQ..."></textarea>
+<textarea id="phy" spellcheck="false" placeholder="粘贴 Hex（可含空格 / 0x）或 Base64 密文，例如 40B0000001020304... 或 QMAAAQ..."></textarea>
 <div class="detect-hint" id="detectHint">输入后将自动识别格式并实时解析</div>
 </div>
 <div class="form-grid">
@@ -246,7 +246,7 @@ h2.sec { font-size:16px; margin:24px 0 4px; }
 <button type="button" class="act" id="copyBtn">复制 JSON</button>
 </div>
 <div id="result"></div>
-<p class="help">输入为完整 LoRaWAN PHYPayload（含 MHDR 与 MIC），支持 Hex（空格、换行自动去除，可含 0x）或 Base64，默认自动识别；URL-safe Base64 也可用。FCnt 长度默认自动检测（3 字节标准 LoRaWAN / 2 字节 Milesight 私有格式），也可手动指定。密钥仅在本机浏览器中参与计算，不会上传到服务器。MIC 校验、FRMPayload 与 Join Accept 解密均在本地完成。</p>
+<p class="help">输入为完整 LoRaWAN PHYPayload（含 MHDR 与 MIC），支持 Hex（可含空格 / 0x）或 Base64，默认自动识别；URL-safe Base64 也可用。FCnt 长度默认自动检测（3 字节标准 LoRaWAN / 2 字节 Milesight 私有格式），也可手动指定。密钥仅在本机浏览器中参与计算，不会上传到服务器。MIC 校验、FRMPayload 与 Join Accept 解密均在本地完成。</p>
 </div>
 </div>
 <script>
@@ -745,19 +745,7 @@ h2.sec { font-size:16px; margin:24px 0 4px; }
     }
   }
   document.getElementById('parseBtn').addEventListener('click', parse);
-  var phyInput = document.getElementById('phy');
-  phyInput.addEventListener('input', function () {
-    var start = this.selectionStart, end = this.selectionEnd;
-    var before = this.value;
-    var cleaned = before.replace(/\s+/g, '');
-    if (cleaned !== before) {
-      this.value = cleaned;
-      var removedBeforeStart = before.slice(0, start).length - before.slice(0, start).replace(/\s+/g, '').length;
-      var removedBeforeEnd = before.slice(0, end).length - before.slice(0, end).replace(/\s+/g, '').length;
-      this.setSelectionRange(start - removedBeforeStart, end - removedBeforeEnd);
-    }
-    parse();
-  });
+  document.getElementById('phy').addEventListener('input', parse);
   document.getElementById('inputFormat').addEventListener('change', parse);
   document.getElementById('clearBtn').addEventListener('click', function () {
     document.getElementById('phy').value = ''; document.getElementById('result').innerHTML = '';
