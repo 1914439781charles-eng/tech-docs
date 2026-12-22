@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Upgrade the Cellular Module Firmware on the SG50-L09NA Gateway · Milesight产品技术方案知识库</title>
+<style>
+:root { --accent:#2563eb; --accent-soft:#eff6ff; --text:#1f2937; --muted:#6b7280;
+        --border:#e5e7eb; --bg:#f8fafc; --card:#ffffff; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", system-ui, sans-serif;
+       background:var(--bg); color:var(--text); line-height:1.75; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.container { max-width:960px; margin:0 auto; padding:24px 20px 64px; }
+header.site-header { background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#3b82f6 100%);
+                     color:#fff; padding:44px 20px; box-shadow:0 4px 20px rgba(30,58,138,.20); }
+header.site-header .container { padding-top:0; padding-bottom:0; }
+header.site-header h1 { margin:0 0 8px; font-size:30px; letter-spacing:-.02em; overflow-wrap:anywhere; }
+@media (max-width:520px) { header.site-header h1 { font-size:22px; } }
+header.site-header p { margin:0; opacity:.88; font-size:14px; letter-spacing:.01em; }
+.search-box { margin:26px 0 4px; position:relative; }
+.search-box input { width:100%; padding:13px 16px 13px 44px; font-size:15px; border:1px solid var(--border);
+                    border-radius:12px; outline:none; box-shadow:0 1px 3px rgba(0,0,0,.04);
+                    background-color:#fff;
+                    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E");
+                    background-repeat:no-repeat; background-position:14px center; background-size:18px 18px; }
+.search-box input:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+/* Category cards — horizontal row, collapsed by default */
+.category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:28px; }
+.category-card { position:relative; display:flex; flex-direction:column; align-items:flex-start;
+                 gap:9px; width:100%; text-align:left; background:var(--card); border:1px solid var(--border);
+                 border-radius:14px; padding:20px; cursor:pointer; font:inherit; color:inherit;
+                 box-shadow:0 1px 3px rgba(0,0,0,.04); overflow:hidden;
+                 transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.category-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+                         background:var(--card-accent,var(--accent)); }
+.category-card:hover { transform:translateY(-3px); border-color:var(--card-accent,var(--accent));
+                       box-shadow:0 10px 24px rgba(0,0,0,.10); }
+.category-card.open { border-color:var(--card-accent,var(--accent));
+                      box-shadow:0 8px 20px rgba(0,0,0,.10); }
+.card-howto { --card-accent:#16a34a; }
+.card-troubleshooting { --card-accent:#dc2626; }
+.card-node-red { --card-accent:#ea580c; }
+.card-python { --card-accent:#2563eb; }
+.cat-card-top { display:flex; align-items:center; justify-content:space-between; width:100%; }
+.cat-dot { width:12px; height:12px; border-radius:50%; background:var(--card-accent,var(--accent));
+           box-shadow:0 0 0 4px color-mix(in srgb, var(--card-accent,var(--accent)) 15%, transparent); }
+.cat-name { font-size:18px; font-weight:700; line-height:1.25; }
+.cat-desc { font-size:12.5px; color:var(--muted); line-height:1.4; min-height:34px; }
+.cat-card-foot { display:flex; align-items:center; justify-content:space-between; width:100%;
+                 margin-top:2px; padding-top:10px; border-top:1px solid var(--border); }
+.chevron { font-size:13px; color:var(--muted); transition:transform .2s ease; }
+.category-card.open .chevron { transform:rotate(180deg); }
+.badge { display:inline-block; font-size:11.5px; font-weight:700; padding:3px 10px;
+         border-radius:999px; letter-spacing:.02em; }
+.badge-howto { background:#dcfce7; color:#15803d; }
+.badge-troubleshooting { background:#fee2e2; color:#b91c1c; }
+.badge-node-red { background:#ffedd5; color:#c2410c; }
+.badge-python { background:#dbeafe; color:#1d4ed8; }
+.count { color:var(--muted); font-size:12px; font-weight:600; }
+/* Article panels — hidden until their card is clicked */
+.category-panels { margin-top:22px; }
+.category-panel { display:none; margin-bottom:18px; background:var(--card); border:1px solid var(--border);
+                  border-radius:14px; padding:6px 18px 18px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+.category-panel.open { display:block; animation:panelIn .22s ease; }
+@keyframes panelIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+.panel-title { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700;
+               padding:14px 0 12px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+.panel-title .count { margin-left:auto; }
+ul.article-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+ul.article-list li { background:#f8fafc; border:1px solid var(--border); border-radius:10px;
+                     padding:14px 18px; transition:transform .15s ease, box-shadow .15s ease; }
+ul.article-list li:hover { transform:translateX(3px); box-shadow:0 4px 14px rgba(0,0,0,.07); }
+ul.article-list .title { font-size:15.5px; font-weight:600; }
+ul.article-list .meta { font-size:12.5px; color:var(--muted); margin-top:4px; }
+.empty { color:var(--muted); font-size:14px; padding:14px 4px; }
+@media (max-width:860px) { .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:520px) { .category-grid { grid-template-columns:1fr; } .cat-desc { min-height:0; } }
+/* Article page */
+.article-nav { margin:18px 0 0; font-size:14px; padding-top:207px;
+               display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.article-nav .docx-download { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+  padding:7px 14px; border-radius:8px; background:var(--accent); color:#fff; font-weight:600;
+  font-size:13px; line-height:1.2; box-shadow:0 2px 8px rgba(37,99,235,.28);
+  transition:background .15s ease, transform .15s ease; }
+.article-nav .docx-download:hover { background:#1d4ed8; color:#fff; text-decoration:none; transform:translateY(-1px); }
+.article-nav .docx-download svg { flex:none; }
+ul.article-list .docx-mini { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px;
+  border:1px solid var(--border); background:#fff; font-size:11.5px; font-weight:600; color:var(--accent); }
+ul.article-list .docx-mini:hover { background:var(--accent-soft); border-color:#bfdbfe; text-decoration:none; }
+@media (max-width:520px) { .article-nav .docx-download { margin-left:0; } }
+article.article-body { background:var(--card); border:1px solid var(--border); border-radius:12px;
+                       padding:32px 40px; margin-top:16px; overflow-wrap:anywhere; }
+article.article-body img { max-width:100%; height:auto !important; border:1px solid var(--border);
+                           border-radius:8px; margin:8px 0; cursor:zoom-in; transition:box-shadow .15s ease; }
+article.article-body img:hover { box-shadow:0 4px 16px rgba(0,0,0,.12); }
+/* Word 封面: docx 原底图 + 按原坐标定位的文字, 还原 Word 里的封面排版 */
+figure.doc-cover { margin:0 0 26px; }
+.cover-page { position:relative; width:100%; max-width:680px; margin:0 auto; background:#fff;
+              overflow:hidden; container-type:inline-size; border:1px solid var(--border);
+              border-radius:8px; box-shadow:0 4px 18px rgba(15,23,42,.08); }
+.cover-page .art { position:absolute; display:block; max-width:none; height:auto !important;
+                   margin:0; border:0; border-radius:0; box-shadow:none; cursor:default; }
+.cover-page .art:hover { box-shadow:none; }
+.cover-page .tx { position:absolute; line-height:1; white-space:pre; margin:0; padding:0;
+                  font-family:Arial,"Segoe UI",system-ui,sans-serif; }
+article.article-body h1 { font-size:24px; margin-top:0; }
+article.article-body h2 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+article.article-body h3 { font-size:17px; }
+article.article-body pre { background:#f1f5f9; padding:14px; border-radius:8px; overflow-x:auto; max-width:100%; }
+article.article-body code { background:#f1f5f9; padding:2px 6px; border-radius:4px; font-size:.92em;
+                            overflow-wrap:anywhere; word-break:break-word; }
+article.article-body pre code { background:none; padding:0; }
+article.article-body table { border-collapse:collapse; width:100%; max-width:100%; table-layout:fixed; }
+article.article-body th, article.article-body td { border:1px solid var(--border); padding:8px 12px;
+                                                   overflow-wrap:anywhere; word-break:break-word; vertical-align:top; }
+article.article-body th { background:var(--accent-soft); }
+article.article-body blockquote { border-left:4px solid var(--accent); margin-left:0;
+                                  padding:4px 16px; color:var(--muted); background:var(--accent-soft); }
+.attachment-link { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; margin:4px 0;
+                   background:var(--accent-soft); border:1px solid var(--accent); border-radius:8px;
+                   font-weight:600; text-decoration:none; }
+.attachment-link:hover { background:#dbeafe; text-decoration:none; }
+/* Top-left shortcut icons: Fault Tree + Americas FAQ + Protocol Converter + LoRaWAN Parser + D2D Assistant (stacked vertically) */
+.fault-tree-link, .americas-link, .protocol-link, .lorawan-link, .d2d-link { position:fixed; left:22px; top:14px; bottom:auto; z-index:900;
+                   display:inline-flex; align-items:center; gap:9px;
+                   padding:9px 14px 9px 11px; border-radius:999px;
+                   background:#fff; border:1px solid #bfdbfe; color:#1d4ed8;
+                   box-shadow:0 6px 20px rgba(30,58,138,.18);
+                   font-size:13px; font-weight:700; line-height:1; text-decoration:none;
+                   transition:transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.americas-link { top:52px; }
+.protocol-link { top:90px; }
+.lorawan-link { top:128px; }
+.d2d-link { top:166px; }
+/* Home page: fault tree icon aligns horizontally with the search box */
+body.home .fault-tree-link { top:224px; }
+body.home .americas-link { top:265px; }
+body.home .protocol-link { top:306px; }
+body.home .lorawan-link { top:347px; }
+body.home .d2d-link { top:388px; }
+.fault-tree-link:hover, .americas-link:hover, .protocol-link:hover, .lorawan-link:hover, .d2d-link:hover { transform:translateY(-2px); background:#eff6ff;
+                         box-shadow:0 10px 26px rgba(30,58,138,.25); text-decoration:none; }
+.fault-tree-link svg, .americas-link svg, .protocol-link svg, .lorawan-link svg, .d2d-link svg { flex:none; }
+@media (max-width:520px) {
+  .fault-tree-link, .americas-link, .protocol-link, .lorawan-link, .d2d-link { padding:10px; left:16px; }
+}
+.attachment-icon { font-size:16px; }
+.article-end { text-align:center; }
+footer.site-footer { text-align:center; color:var(--muted); font-size:12.5px; margin-top:48px; }
+/* Lightbox */
+.lightbox-overlay { display:none; position:fixed; inset:0; z-index:9999;
+                    background:rgba(0,0,0,.85); cursor:zoom-out; justify-content:center; align-items:center; }
+.lightbox-overlay.active { display:flex; }
+.lightbox-overlay img { max-width:95vw; max-height:92vh; border-radius:6px; box-shadow:0 8px 40px rgba(0,0,0,.4); }
+@media (max-width:640px) { article.article-body { padding:20px 18px; } }
+/* World clock (home top-right) */
+.world-clock { position:fixed; top:14px; right:22px; z-index:60;
+  background:rgba(255,255,255,.94); color:#1f2a44;
+  border:1px solid rgba(31,42,68,.12); border-radius:12px;
+  padding:8px 12px; box-shadow:0 6px 20px rgba(15,23,42,.12);
+  font-size:12px; line-height:1.5; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  min-width:158px; }
+.world-clock .wc-title { font-size:10.5px; font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; color:#8a97b1; margin-bottom:3px; }
+.world-clock .wc-row { display:flex; justify-content:space-between; gap:14px; align-items:baseline; }
+.world-clock .wc-label { color:#5b6b8c; font-weight:600; white-space:nowrap; }
+.world-clock .wc-time { font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.4px; color:#16233f; }
+@media (max-width:720px) {
+  .world-clock { top:auto; bottom:14px; left:auto; right:14px; font-size:11px; padding:6px 10px;
+    min-width:0; max-width:calc(100vw - 28px); box-sizing:border-box; }
+}
+</style>
+</head>
+<body>
+<div class="lightbox-overlay" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="">
+</div>
+<div class="container">
+<div class="article-nav"><a href="../index.html">&larr; Back to Home</a> &middot; <span class="badge badge-howto">How to</span><a class="docx-download" href="../downloads/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway.docx" download="How to Upgrade the Cellular Module Firmware on the SG50-L09NA Gateway.docx" title="下载原始 Word 文档"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 20h16"/></svg><span>下载 Word 文档</span></a></div>
+<article class="article-body">
+<figure>
+<img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image4.jpeg" style="width:8.27431in;height:11.70625in" alt="C:/Users/Iris/Desktop/完整word/word模板竖版_英文.jpgword模板竖版_英文" />
+</figure>
+<p><strong>How to Upgrade the Cellular Module Firmware on the SG50-L09NA Gateway</strong></p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 19%" />
+<col style="width: 43%" />
+<col style="width: 22%" />
+</colgroup>
+<tbody>
+<tr>
+<td><strong>Version</strong></td>
+<td><strong>Update Time</strong></td>
+<td><strong>Description</strong></td>
+<td><strong>Author</strong></td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>Dec 22th, 2026</td>
+<td>Initial version</td>
+<td>Charles</td>
+</tr>
+</tbody>
+</table>
+<p>Description</p>
+<p>This guide uses the upgrade of the SG50-L09NA gateway's cellular firmware to <strong>EG915QNALCR01A07M04_A0.007.A0.007</strong> as an example to walk you through the upgrade process step by step.</p>
+<h1 id="requirement">Requirement</h1>
+<ul>
+<li><p>Milesight SG50SG50-L09NA Gateways Running Firmware Version V50.0.0.6 or Later</p></li>
+</ul>
+<h1 id="configuration">Configuration</h1>
+<p><strong>Step 1:</strong> Click this link(<a href="https://ursalink-resource-center.oss-us-west-1.aliyuncs.com/Support/Charles/charlesFirmware/SG50-L09NA_Cellular_upgrade.zip">https://ursalink-resource-center.oss-us-west-1.aliyuncs.com/Support/Charles/charlesFirmware/SG50-L09NA_Cellular_upgrade.zip</a>) to download all software and files required to upgrade the SG50-L09NA to cellular firmware <strong>EG915QNALCR01A07M04_A0.007.A0.007</strong>.</p>
+<p>After extracting the attachment, you will find four ZIP files. Extract all four ZIP files, as they will be needed in the following steps.</p>
+<p>First, install both driver files on your Windows PC, as shown in the screenshot below.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image5.png" style="width:6.23403in;height:4.17847in" alt="IMG_256" /></p>
+<p><strong>Step 2:</strong> Remove the back cover of your SG50. If your SG50 has hardware version V2, use a Micro USB cable to connect the cellular module to your computer, as shown in the screenshot below.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image6.jpeg" style="width:4.50347in;height:8.00764in" alt="IMG_256" /></p>
+<p>If your SG50 has hardware version V1, use a TTL-to-USB cable to connect the cellular module to your computer, as shown in the screenshot below.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image7.png" style="width:6.00694in;height:3.46667in" alt="IMG_256" /></p>
+<p><strong>Step 3:</strong> Open the Cellular Upgrade Tool and configure the settings.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image8.png" style="width:6.12847in;height:4.6in" alt="IMG_256" /></p>
+<p>Leave the COM Port field blank, set the Baudrate to <strong>3000000</strong>, and select <strong>USB</strong> for DL. Then click <strong>Load FW Files</strong> and select the at_command.binpkg file from the extracted cellular firmware folder, as shown in the screenshot below.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image9.png" style="width:6.08125in;height:2.23819in" alt="IMG_256" /></p>
+<p><strong>Step 4:</strong> Press and hold the reset button for the cellular module on the SG50 mainboard.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image10.png" style="width:2.7125in;height:4.56181in" alt="IMG_256" /></p>
+<p>Then connect the SG50 to your Windows PC with a USB‑C cable.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image11.png" style="width:3.23819in;height:5.50694in" alt="IMG_256" /></p>
+<p>At this moment, immediately open Device Manager on your Windows computer to identify the QDloader Port. Please note that this port entry is transient. You will need to check and capture the port number quickly. Please refer to the screenshot below for my QDloader Port.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image12.png" style="width:4.38194in;height:5.42361in" /></p>
+<p><strong>Step 5:</strong> The COM Port selected in your cellular upgrading tool must match the QDloader Port you identified in the previous step. During my test, the QDloader Port was COM24, so I selected COM24 within the cellular upgrading tool.</p>
+<p>You will need to repeat the steps in Step 4. Once the QDloader Port (COM24) reappears in Device Manager, set the COM Port in the cellular upgrading tool to 24 and click the Start button to begin the cellular firmware upgrade.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image13.png" style="width:5.75625in;height:2.69444in" /></p>
+<p><strong>Step 6:</strong> After clicking the <strong>Start</strong> button, you need to immediately use a serial terminal tool (such as PuTTY) to access the SG50 gateway's console via a USB-C cable.</p>
+<p>In my case, the SG50 is assigned to <strong>COM11</strong>, so I quickly open PuTTY software(https://putty.org/index.html), connect to COM11, and enter the following command:</p>
+<p><mark>login 1mWCSE2Velu5NhFlVKFU7L3pIOWZYDScPrXV8inNoI8=</mark></p>
+<p>I can then successfully log in to the SG50 console. Please note that each SG50 has a unique console password. If you need the password, provide your device's SN to Milesight, and we will provide the corresponding password.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image14.png" style="width:5.73056in;height:2.78472in" alt="IMG_256" /></p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image15.png" style="width:4.96528in;height:4.8875in" alt="IMG_256" /></p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image16.png" style="width:5.14514in;height:2.98958in" alt="IMG_256" /></p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image17.png" style="width:5.70486in;height:3.07778in" alt="IMG_256" /></p>
+<p>After successfully logging in to the SG50 console, you will see continuous log output in the terminal. At this point, quickly enter the <mark>cell_stop</mark> command.</p>
+<p><strong>Step 7:</strong> Return to the cellular upgrading tool, where you will see confirmation that the cellular module upgrade has completed successfully. Please log in to the SG50’s web interface and check the cellular firmware version. If the version reads <strong>EG915QNALCR01A07M04_A0.007.A0.007</strong>, the upgrade is finished.</p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image18.png" style="width:6.62361in;height:3.24514in" alt="IMG_256" /></p>
+<p><img src="../assets/howto/How-to-Upgrade-the-Cellular-Module-Firmware-on-the-SG50-L09NA-Gateway/media/image19.png" style="width:5.94444in;height:2.94722in" alt="IMG_256" /></p>
+<p class="article-end"><strong>-------END-----</strong></p>
+
+</article>
+<footer class="site-footer">Milesight产品技术方案知识库</footer>
+</div>
+<script>
+document.querySelectorAll('article.article-body img:not(.art)').forEach(function(img) {
+  img.addEventListener('click', function() {
+    document.getElementById('lightbox-img').src = this.src;
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  });
+});
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>
+<a class="fault-tree-link" href="https://1914439781charles-eng.github.io/fault-tree-center/" target="_blank" rel="noopener noreferrer" title="Milesight问题排查故障树" aria-label="Milesight问题排查故障树"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/></svg><span>Milesight问题排查故障树</span></a>
+<a class="americas-link" href="https://milesight.feishu.cn/wiki/O1g9weTImikk77kbNtYcksGWn3d" target="_blank" rel="noopener noreferrer" title="美洲区域高频问题" aria-label="美洲区域高频问题"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.7 5.5 3.7 9s-1.3 6.5-3.7 9c-2.4-2.5-3.7-5.5-3.7-9S9.6 5.5 12 3z"/></svg><span>美洲区域高频问题</span></a>
+<a class="protocol-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/protocol-converter.html" title="协议转换" aria-label="协议转换"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>协议转换</span></a>
+<a class="lorawan-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/lorawan-packet-parser.html" title="LoRaWAN数据包解析" aria-label="LoRaWAN数据包解析"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>LoRaWAN数据包解析</span></a>
+<a class="d2d-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/d2d-deploy-assistant.html" title="D2D部署助手" aria-label="D2D部署助手"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.4"/><rect x="13" y="13" width="8" height="7" rx="1.4"/><path d="M11 7.5h4a2 2 0 0 1 2 2v3.5M13 16.5H9a2 2 0 0 1-2-2V11"/></svg><span>D2D部署助手</span></a>
+</body>
+</html>
