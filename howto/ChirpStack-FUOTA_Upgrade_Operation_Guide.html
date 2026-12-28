@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChirpStack-FUOTA_Upgrade_Operation_Guide · Milesight产品技术方案知识库</title>
+<style>
+:root { --accent:#2563eb; --accent-soft:#eff6ff; --text:#1f2937; --muted:#6b7280;
+        --border:#e5e7eb; --bg:#f8fafc; --card:#ffffff; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", system-ui, sans-serif;
+       background:var(--bg); color:var(--text); line-height:1.75; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.container { max-width:960px; margin:0 auto; padding:24px 20px 64px; }
+header.site-header { background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#3b82f6 100%);
+                     color:#fff; padding:44px 20px; box-shadow:0 4px 20px rgba(30,58,138,.20); }
+header.site-header .container { padding-top:0; padding-bottom:0; }
+header.site-header h1 { margin:0 0 8px; font-size:30px; letter-spacing:-.02em; overflow-wrap:anywhere; }
+@media (max-width:520px) { header.site-header h1 { font-size:22px; } }
+header.site-header p { margin:0; opacity:.88; font-size:14px; letter-spacing:.01em; }
+.search-box { margin:26px 0 4px; position:relative; }
+.search-box input { width:100%; padding:13px 16px 13px 44px; font-size:15px; border:1px solid var(--border);
+                    border-radius:12px; outline:none; box-shadow:0 1px 3px rgba(0,0,0,.04);
+                    background-color:#fff;
+                    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E");
+                    background-repeat:no-repeat; background-position:14px center; background-size:18px 18px; }
+.search-box input:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+/* Category cards — horizontal row, collapsed by default */
+.category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:28px; }
+.category-card { position:relative; display:flex; flex-direction:column; align-items:flex-start;
+                 gap:9px; width:100%; text-align:left; background:var(--card); border:1px solid var(--border);
+                 border-radius:14px; padding:20px; cursor:pointer; font:inherit; color:inherit;
+                 box-shadow:0 1px 3px rgba(0,0,0,.04); overflow:hidden;
+                 transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.category-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+                         background:var(--card-accent,var(--accent)); }
+.category-card:hover { transform:translateY(-3px); border-color:var(--card-accent,var(--accent));
+                       box-shadow:0 10px 24px rgba(0,0,0,.10); }
+.category-card.open { border-color:var(--card-accent,var(--accent));
+                      box-shadow:0 8px 20px rgba(0,0,0,.10); }
+.card-howto { --card-accent:#16a34a; }
+.card-troubleshooting { --card-accent:#dc2626; }
+.card-node-red { --card-accent:#ea580c; }
+.card-python { --card-accent:#2563eb; }
+.cat-card-top { display:flex; align-items:center; justify-content:space-between; width:100%; }
+.cat-dot { width:12px; height:12px; border-radius:50%; background:var(--card-accent,var(--accent));
+           box-shadow:0 0 0 4px color-mix(in srgb, var(--card-accent,var(--accent)) 15%, transparent); }
+.cat-name { font-size:18px; font-weight:700; line-height:1.25; }
+.cat-desc { font-size:12.5px; color:var(--muted); line-height:1.4; min-height:34px; }
+.cat-card-foot { display:flex; align-items:center; justify-content:space-between; width:100%;
+                 margin-top:2px; padding-top:10px; border-top:1px solid var(--border); }
+.chevron { font-size:13px; color:var(--muted); transition:transform .2s ease; }
+.category-card.open .chevron { transform:rotate(180deg); }
+.badge { display:inline-block; font-size:11.5px; font-weight:700; padding:3px 10px;
+         border-radius:999px; letter-spacing:.02em; }
+.badge-howto { background:#dcfce7; color:#15803d; }
+.badge-troubleshooting { background:#fee2e2; color:#b91c1c; }
+.badge-node-red { background:#ffedd5; color:#c2410c; }
+.badge-python { background:#dbeafe; color:#1d4ed8; }
+.count { color:var(--muted); font-size:12px; font-weight:600; }
+/* Article panels — hidden until their card is clicked */
+.category-panels { margin-top:22px; }
+.category-panel { display:none; margin-bottom:18px; background:var(--card); border:1px solid var(--border);
+                  border-radius:14px; padding:6px 18px 18px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+.category-panel.open { display:block; animation:panelIn .22s ease; }
+@keyframes panelIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+.panel-title { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700;
+               padding:14px 0 12px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+.panel-title .count { margin-left:auto; }
+ul.article-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+ul.article-list li { background:#f8fafc; border:1px solid var(--border); border-radius:10px;
+                     padding:14px 18px; transition:transform .15s ease, box-shadow .15s ease; }
+ul.article-list li:hover { transform:translateX(3px); box-shadow:0 4px 14px rgba(0,0,0,.07); }
+ul.article-list .title { font-size:15.5px; font-weight:600; }
+ul.article-list .meta { font-size:12.5px; color:var(--muted); margin-top:4px; }
+.empty { color:var(--muted); font-size:14px; padding:14px 4px; }
+@media (max-width:860px) { .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:520px) { .category-grid { grid-template-columns:1fr; } .cat-desc { min-height:0; } }
+/* Article page */
+.article-nav { margin:18px 0 0; font-size:14px; padding-top:207px;
+               display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.article-nav .docx-download { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+  padding:7px 14px; border-radius:8px; background:var(--accent); color:#fff; font-weight:600;
+  font-size:13px; line-height:1.2; box-shadow:0 2px 8px rgba(37,99,235,.28);
+  transition:background .15s ease, transform .15s ease; }
+.article-nav .docx-download:hover { background:#1d4ed8; color:#fff; text-decoration:none; transform:translateY(-1px); }
+.article-nav .docx-download svg { flex:none; }
+ul.article-list .docx-mini { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px;
+  border:1px solid var(--border); background:#fff; font-size:11.5px; font-weight:600; color:var(--accent); }
+ul.article-list .docx-mini:hover { background:var(--accent-soft); border-color:#bfdbfe; text-decoration:none; }
+@media (max-width:520px) { .article-nav .docx-download { margin-left:0; } }
+article.article-body { background:var(--card); border:1px solid var(--border); border-radius:12px;
+                       padding:32px 40px; margin-top:16px; overflow-wrap:anywhere; }
+article.article-body img { max-width:100%; height:auto !important; border:1px solid var(--border);
+                           border-radius:8px; margin:8px 0; cursor:zoom-in; transition:box-shadow .15s ease; }
+article.article-body img:hover { box-shadow:0 4px 16px rgba(0,0,0,.12); }
+/* Word 封面: docx 原底图 + 按原坐标定位的文字, 还原 Word 里的封面排版 */
+figure.doc-cover { margin:0 0 26px; }
+.cover-page { position:relative; width:100%; max-width:680px; margin:0 auto; background:#fff;
+              overflow:hidden; container-type:inline-size; border:1px solid var(--border);
+              border-radius:8px; box-shadow:0 4px 18px rgba(15,23,42,.08); }
+.cover-page .art { position:absolute; display:block; max-width:none; height:auto !important;
+                   margin:0; border:0; border-radius:0; box-shadow:none; cursor:default; }
+.cover-page .art:hover { box-shadow:none; }
+.cover-page .tx { position:absolute; line-height:1; white-space:pre; margin:0; padding:0;
+                  font-family:Arial,"Segoe UI",system-ui,sans-serif; }
+article.article-body h1 { font-size:24px; margin-top:0; }
+article.article-body h2 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+article.article-body h3 { font-size:17px; }
+article.article-body pre { background:#f1f5f9; padding:14px; border-radius:8px; overflow-x:auto; max-width:100%; }
+article.article-body code { background:#f1f5f9; padding:2px 6px; border-radius:4px; font-size:.92em;
+                            overflow-wrap:anywhere; word-break:break-word; }
+article.article-body pre code { background:none; padding:0; }
+article.article-body table { border-collapse:collapse; width:100%; max-width:100%; table-layout:fixed; }
+article.article-body th, article.article-body td { border:1px solid var(--border); padding:8px 12px;
+                                                   overflow-wrap:anywhere; word-break:break-word; vertical-align:top; }
+article.article-body th { background:var(--accent-soft); }
+article.article-body blockquote { border-left:4px solid var(--accent); margin-left:0;
+                                  padding:4px 16px; color:var(--muted); background:var(--accent-soft); }
+.attachment-link { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; margin:4px 0;
+                   background:var(--accent-soft); border:1px solid var(--accent); border-radius:8px;
+                   font-weight:600; text-decoration:none; }
+.attachment-link:hover { background:#dbeafe; text-decoration:none; }
+/* Top-left shortcut icons: Fault Tree + Americas FAQ + Protocol Converter + LoRaWAN Parser + D2D Assistant (stacked vertically) */
+.fault-tree-link, .americas-link, .protocol-link, .lorawan-link, .d2d-link { position:fixed; left:22px; top:14px; bottom:auto; z-index:900;
+                   display:inline-flex; align-items:center; gap:9px;
+                   padding:9px 14px 9px 11px; border-radius:999px;
+                   background:#fff; border:1px solid #bfdbfe; color:#1d4ed8;
+                   box-shadow:0 6px 20px rgba(30,58,138,.18);
+                   font-size:13px; font-weight:700; line-height:1; text-decoration:none;
+                   transition:transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.americas-link { top:52px; }
+.protocol-link { top:90px; }
+.lorawan-link { top:128px; }
+.d2d-link { top:166px; }
+/* Home page: fault tree icon aligns horizontally with the search box */
+body.home .fault-tree-link { top:224px; }
+body.home .americas-link { top:265px; }
+body.home .protocol-link { top:306px; }
+body.home .lorawan-link { top:347px; }
+body.home .d2d-link { top:388px; }
+.fault-tree-link:hover, .americas-link:hover, .protocol-link:hover, .lorawan-link:hover, .d2d-link:hover { transform:translateY(-2px); background:#eff6ff;
+                         box-shadow:0 10px 26px rgba(30,58,138,.25); text-decoration:none; }
+.fault-tree-link svg, .americas-link svg, .protocol-link svg, .lorawan-link svg, .d2d-link svg { flex:none; }
+@media (max-width:520px) {
+  .fault-tree-link, .americas-link, .protocol-link, .lorawan-link, .d2d-link { padding:10px; left:16px; }
+}
+.attachment-icon { font-size:16px; }
+.article-end { text-align:center; }
+footer.site-footer { text-align:center; color:var(--muted); font-size:12.5px; margin-top:48px; }
+/* Lightbox */
+.lightbox-overlay { display:none; position:fixed; inset:0; z-index:9999;
+                    background:rgba(0,0,0,.85); cursor:zoom-out; justify-content:center; align-items:center; }
+.lightbox-overlay.active { display:flex; }
+.lightbox-overlay img { max-width:95vw; max-height:92vh; border-radius:6px; box-shadow:0 8px 40px rgba(0,0,0,.4); }
+@media (max-width:640px) { article.article-body { padding:20px 18px; } }
+/* World clock (home top-right) */
+.world-clock { position:fixed; top:14px; right:22px; z-index:60;
+  background:rgba(255,255,255,.94); color:#1f2a44;
+  border:1px solid rgba(31,42,68,.12); border-radius:12px;
+  padding:8px 12px; box-shadow:0 6px 20px rgba(15,23,42,.12);
+  font-size:12px; line-height:1.5; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  min-width:158px; }
+.world-clock .wc-title { font-size:10.5px; font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; color:#8a97b1; margin-bottom:3px; }
+.world-clock .wc-row { display:flex; justify-content:space-between; gap:14px; align-items:baseline; }
+.world-clock .wc-label { color:#5b6b8c; font-weight:600; white-space:nowrap; }
+.world-clock .wc-time { font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.4px; color:#16233f; }
+@media (max-width:720px) {
+  .world-clock { top:auto; bottom:14px; left:auto; right:14px; font-size:11px; padding:6px 10px;
+    min-width:0; max-width:calc(100vw - 28px); box-sizing:border-box; }
+}
+</style>
+</head>
+<body>
+<div class="lightbox-overlay" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="">
+</div>
+<div class="container">
+<div class="article-nav"><a href="../index.html">&larr; Back to Home</a> &middot; <span class="badge badge-howto">How to</span><a class="docx-download" href="../downloads/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide.docx" download="ChirpStack-FUOTA_Upgrade_Operation_Guide.docx" title="下载原始 Word 文档"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 20h16"/></svg><span>下载 Word 文档</span></a></div>
+<article class="article-body">
+<p><strong>ChirpStack FUOTA Upgrade Operation Guide</strong></p>
+<p>Version: v1.0 | Date: 2026-06-04<br />
+Applicable platform: ChirpStack v4.14.1</p>
+<p><strong>Overview</strong></p>
+<table style="width:88%;">
+<colgroup>
+<col style="width: 88%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">This document guides you through performing batch firmware over-the-air (FUOTA) upgrades for TS30X devices on the ChirpStack platform.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Upgrade</strong> method: The server sends the upgrade firmware to multiple devices simultaneously via multicast. The devices automatically receive, verify, and install the update.</p>
+<p><strong>Before upgrading, confirm that:</strong></p>
+<p>You are logged in to the ChirpStack platform and it is running normally</p>
+<p>The deployed gateway is online</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image1.png" style="width:5.75in;height:1.61458in" /></p>
+<p>FUOTA is enabled on the devices to be upgraded (see the procedure below for instructions)</p>
+<p><strong>Procedure Overview</strong></p>
+<table style="width:43%;">
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 29%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">Step</td>
+<td style="text-align: left;">Operation</td>
+</tr>
+<tr>
+<td style="text-align: left;">Step 1</td>
+<td style="text-align: left;">Check Device Configuration</td>
+</tr>
+<tr>
+<td style="text-align: left;">Step 2</td>
+<td style="text-align: left;">Create a FUOTA Task</td>
+</tr>
+<tr>
+<td style="text-align: left;">Step 3</td>
+<td style="text-align: left;">Add FUOTA Devices and Gateways</td>
+</tr>
+<tr>
+<td style="text-align: left;">Step 4</td>
+<td style="text-align: left;">Start the Upgrade</td>
+</tr>
+<tr>
+<td style="text-align: left;">Step 5</td>
+<td style="text-align: left;">View Upgrade Results</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 1: Check Device Configuration</strong></p>
+<table style="width:88%;">
+<colgroup>
+<col style="width: 88%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">Ensure that FUOTA support is enabled in the Device Profile of each device to be upgraded.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Option 1: Verify the Device Profile</strong></p>
+<p>Log in to the ChirpStack platform → Left-hand menu → Device Profiles → Click the target device profile</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image2.png" style="width:5.75in;height:1.64583in" /></p>
+<p><strong>Option 2: Verify the Device</strong></p>
+<p>Left-hand menu → Applications → Click a device</p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 44%" />
+<col style="width: 44%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: center;"><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image3.png" style="width:2.70833in;height:1.30208in" /></td>
+<td style="text-align: center;"><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image4.png" style="width:2.70833in;height:1.30208in" /></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Configuration items to verify:</strong></p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 3%" />
+<col style="width: 8%" />
+<col style="width: 21%" />
+<col style="width: 20%" />
+<col style="width: 26%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">Verification Path</td>
+<td style="text-align: center;">No.</td>
+<td style="text-align: left;">Page</td>
+<td style="text-align: left;">Item to Check</td>
+<td style="text-align: left;">Requirement</td>
+<td style="text-align: left;">Notes</td>
+</tr>
+<tr>
+<td rowspan="4" style="text-align: left;"><strong>Device Profile</strong></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Gengral</td>
+<td style="text-align: left;">Expected uplink interval (secs)</td>
+<td style="text-align: left;"><p>Enter the device's actual uplink interval: <strong>10 min → 600 s</strong></p>
+<p>Keep all other settings the same as those shown on the following pages</p></td>
+<td style="text-align: left;">Pay particular attention to adjusting this setting according to the actual uplink interval; otherwise, the upgrade process may be affected. If device uplink intervals vary significantly, enter the longest interval among the devices. This setting affects the total upgrade time but helps ensure a high FUOTA upgrade success rate.</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">Class-C</td>
+<td style="text-align: left;">Class-C</td>
+<td style="text-align: left;"><strong>Keep disabled (do not select)</strong></td>
+<td style="text-align: left;">During the FUOTA upgrade, ChirpStack automatically switches the device temporarily to Class-C via Remote Multicast Setup (TS005) and restores its original mode after the upgrade is complete. If the device was already permanently in Class-C mode, the TS005 switch will fail. Restart the device and rejoin the network.</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">Application layer</td>
+<td style="text-align: left;"><p>Clock sync version (TS003)</p>
+<p>Fragmented data block transport (TS004)</p>
+<p>Remote multicast setup version (TS005)</p></td>
+<td style="text-align: left;">Select <strong>V1.0.0 for all</strong></td>
+<td style="text-align: left;">This configuration enables the FUOTA upgrade function.</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">codec</td>
+<td style="text-align: left;">Add the decoder file ts302-v2-decoder.js</td>
+<td style="text-align: left;">Copy the contents of the decoder file into the Device Profile</td>
+<td style="text-align: left;">Used to determine the upgraded firmware version.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Device</strong></td>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;">OTAA-keys</td>
+<td style="text-align: left;">Gen App Key (for Remote Multicast Setup)</td>
+<td style="text-align: left;">Enter the Gen App Key (same as the App Key)</td>
+<td style="text-align: left;"><strong>This configuration is essential for FUOTA upgrades. Make sure it is configured for every device to be upgraded.</strong></td>
+</tr>
+</tbody>
+</table>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 49%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image5.png" style="width:2.375in;height:0.84375in" /></p>
+<p>No. 1 Gengral</p></td>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image6.png" style="width:3.03125in;height:0.85417in" /></p>
+<p>No. 2 Class-C</p></td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image7.png" style="width:5.75in;height:1.63542in" /></p>
+<p>No. 3 Application layer</p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 51%" />
+<col style="width: 37%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image8.png" style="width:3.16667in;height:1.10417in" /></p>
+<p>No. 4 codec</p></td>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image9.png" style="width:2.23958in;height:1.07292in" /></p>
+<p>No. 5 OTAA-keys</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 2: Create a FUOTA Task</strong></p>
+<p>1. Navigation path:</p>
+<p>Applications → Select an application → Click the FUOTA tab → New FUOTA deployment</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image10.png" style="width:5.75in;height:1.75in" /></p>
+<p>2. Configure the <strong>FUOTA upgrade parameters:</strong></p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 23%" />
+<col style="width: 25%" />
+<col style="width: 31%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">No.</td>
+<td style="text-align: left;">Parameter</td>
+<td style="text-align: left;">Value</td>
+<td style="text-align: left;">Description</td>
+</tr>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Name</td>
+<td style="text-align: left;">Custom name</td>
+<td style="text-align: left;">Example: TS30X-FUOTA</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Device profile</td>
+<td style="text-align: left;">Select an application</td>
+<td style="text-align: left;">Select the application containing the devices to be upgraded</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Multicast group-type</td>
+<td style="text-align: left;">Class C</td>
+<td style="text-align: left;">Keep the default setting</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Unicast retry count (max)</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">Keep the maximum retry count</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">Multicast data-rate</td>
+<td style="text-align: left;">Recommended: 5 or 4</td>
+<td style="text-align: left;">/</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Multicast frequency (Hz)</td>
+<td style="text-align: left;">869525000</td>
+<td style="text-align: left;">Regional downlink parameter</td>
+</tr>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">Fragmentation redundancy (%)</td>
+<td style="text-align: left;">30%</td>
+<td style="text-align: left;">/</td>
+</tr>
+<tr>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">Fragmentation status request</td>
+<td style="text-align: left;">Do not request</td>
+<td style="text-align: left;">Keep the default option</td>
+</tr>
+<tr>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">Calculate multicast-timeout</td>
+<td style="text-align: left;">Enabled</td>
+<td style="text-align: left;">Automatically calculate the firmware transmission time based on the fragment size</td>
+</tr>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;"><p>Calculate fragment size</p>
+<p>Fragment size</p></td>
+<td style="text-align: left;"><p>Disabled</p>
+<p>96</p></td>
+<td style="text-align: left;">Disable automatic fragment size calculation and enter the recommended value</td>
+</tr>
+<tr>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">Payload</td>
+<td style="text-align: left;">Select the file for the upgrade</td>
+<td style="text-align: left;">/</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image11.png" style="width:5.75in;height:1.97917in" /></p>
+<p>3. Add upgrade tags:</p>
+<p>After configuring the parameters above → Click Set device tags (on complete) → Enter the tags → Click submit to create the task</p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 39%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">Parameter</td>
+<td style="text-align: left;">Value</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Description</td>
+</tr>
+<tr>
+<td style="text-align: left;">Set device tags (on complete)</td>
+<td style="text-align: left;">fw_version</td>
+<td style="text-align: left;">v1.2</td>
+<td style="text-align: left;">For successfully upgraded devices, the version tag can be viewed in devices.</td>
+</tr>
+</tbody>
+</table>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 55%" />
+<col style="width: 32%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image12.png" style="width:3.45833in;height:0.96875in" /></p>
+<p>Tag configuration page</p></td>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image13.png" style="width:1.94792in;height:0.9375in" /></p>
+<p>Version tag v1.2</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3: Add FUOTA Devices and Gateways</strong></p>
+<p>1. Option 1: Add devices</p>
+<p>Left-hand menu → Applications → Devices → Select the devices to include in FUOTA → Click Selected devices → Add to FUOTA development</p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 43%" />
+<col style="width: 44%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: center;"><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image14.png" style="width:2.66667in;height:0.91667in" /></td>
+<td style="text-align: center;"><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image15.png" style="width:2.73958in;height:0.91667in" /></td>
+</tr>
+</tbody>
+</table>
+<p>2. Option 2: Add gateways</p>
+<p>Left-hand menu → Gateways → Select the gateways to include in FUOTA → Click Selected gateways → Add to FUOTA development</p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 44%" />
+<col style="width: 44%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: center;"><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image16.png" style="width:2.70833in;height:0.82292in" /></td>
+<td style="text-align: center;"><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image17.png" style="width:2.69792in;height:0.82292in" /></td>
+</tr>
+</tbody>
+</table>
+<p>3. Check the added devices and gateways</p>
+<p>Left-hand menu → Applications → FUOTA → Select the FUOTA task you just created → Click devices and gateways respectively to check what has been added (device status during the subsequent <strong>FUOTA process can also be viewed here)</strong></p>
+<table style="width:89%;">
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 48%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image18.png" style="width:2.40625in;height:0.83333in" /></p>
+<p>Added devices</p></td>
+<td style="text-align: center;"><p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image19.png" style="width:3in;height:0.84375in" /></p>
+<p>Added gateways</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 4: Start the Upgrade</strong></p>
+<p>1. Pre-start checklist</p>
+<table style="width:75%;">
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 65%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">No.</td>
+<td style="text-align: left;">Item to Check</td>
+</tr>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">TS003/TS004/TS005 in the Device Profile are all set to V1.0.0</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Expected uplink interval has been adjusted according to each device's actual uplink interval</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Gen App Key has been entered for each device</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Class-C remains disabled in the Device Profile</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">The firmware file has been selected</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Devices and gateways have been added to the FUOTA task</td>
+</tr>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">The gateway is online</td>
+</tr>
+</tbody>
+</table>
+<p>After confirming the checklist above → Left-hand menu → Applications → FUOTA → Select the FUOTA task you just created → Start development</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image20.png" style="width:5.75in;height:1.625in" /></p>
+<p>2. View overall progress</p>
+<p>Click ok to start the FUOTA upgrade. The page will also display the FUOTA upgrade process.</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image21.png" style="width:5.75in;height:2.77083in" /></p>
+<p><strong>Step 5: View Upgrade Results</strong></p>
+<p>1. Success indicator</p>
+<p>FUOTA upgrade completion screen (OK is displayed when all devices have been upgraded successfully)</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image22.png" style="width:5.75in;height:1.85417in" /></p>
+<p>2. View upgrade results for all devices</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image23.png" style="width:5.75in;height:2.77083in" /></p>
+<p>3. Partial success indicator</p>
+<p>A warning field is displayed during the process, along with the number of devices that were not upgraded successfully.</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image24.png" style="width:5.75in;height:2.77083in" /></p>
+<p>Click devices to identify the devices that failed to upgrade. The platform does not provide a retry function. To retry, start again from Step 2: Create a FUOTA Task.</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image25.png" style="width:5.75in;height:2.77083in" /></p>
+<table style="width:88%;">
+<colgroup>
+<col style="width: 88%" />
+</colgroup>
+<tbody>
+<tr>
+<td style="text-align: left;">Note: <strong>The platform does not provide a retry function. To retry an upgrade, start again from Step 2: Create a FUOTA Task.</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Troubleshooting</strong></p>
+<p><strong>Issue 1: Upgrade failed with an Error message</strong></p>
+<p><strong>Possible causes:</strong></p>
+<p>Gen App Key is missing or incorrect</p>
+<p>TS003/TS004/TS005 in the Device Profile are not set to V1.0.0</p>
+<p>The device is already permanently in Class-C mode (restart the device and retry)</p>
+<p>Poor signal quality causing severe packet loss</p>
+<p><strong>Resolution:</strong></p>
+<p>Check each Device Profile and device configuration item against the table in Step 1</p>
+<p>Check RSSI/SNR on the device details page. If the signal is poor, consider relocating the device.</p>
+<p><img src="../assets/howto/ChirpStack-FUOTA_Upgrade_Operation_Guide/media/image26.png" style="width:5.75in;height:1.97917in" /></p>
+<p><strong>Issue 2: Some devices succeeded while others failed</strong></p>
+<p><strong>Resolution:</strong></p>
+<p>For failed devices, create a new upgrade task starting from Step 2</p>
+<p>Check whether the failed devices have significantly weaker signal quality</p>
+<p>Confirm that Gen App Key has been entered for each failed device</p>
+<p><strong>Issue 3: Device version is not updated after the upgrade</strong></p>
+<p><strong>Resolution:</strong></p>
+<p>The device must restart after the upgrade to run the new firmware. Wait for the device to restart and report again.</p>
+<p>On the Devices page, check whether fw_version in the device tags has been updated</p>
+<p><strong>Precautions</strong></p>
+<p><strong>Test</strong> with a small batch first: For the first upgrade, select 2-3 devices for a trial run. Proceed with the batch upgrade only after confirming that the process works correctly.</p>
+<p><strong>Do not operate devices during the upgrade: Do not power off or reconfigure devices while the upgrade is in progress.</strong></p>
+<p><strong>Retries require a new task: The platform does not support retrying. After a failure, create a new task starting from Step 2.</strong></p>
+<p><strong>Estimated</strong> upgrade time: For example, with a 10-minute uplink interval and 5 retries, the unicast configuration phase takes approximately 50 minutes. Multicast transmission time depends on the firmware size.</p>
+<p><em>Document version: v1.0 | Last updated: 2026-06-04</em></p>
+
+</article>
+<footer class="site-footer">Milesight产品技术方案知识库</footer>
+</div>
+<script>
+document.querySelectorAll('article.article-body img:not(.art)').forEach(function(img) {
+  img.addEventListener('click', function() {
+    document.getElementById('lightbox-img').src = this.src;
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  });
+});
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>
+<a class="fault-tree-link" href="https://1914439781charles-eng.github.io/fault-tree-center/" target="_blank" rel="noopener noreferrer" title="Milesight问题排查故障树" aria-label="Milesight问题排查故障树"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/></svg><span>Milesight问题排查故障树</span></a>
+<a class="americas-link" href="https://milesight.feishu.cn/wiki/O1g9weTImikk77kbNtYcksGWn3d" target="_blank" rel="noopener noreferrer" title="美洲区域高频问题" aria-label="美洲区域高频问题"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.7 5.5 3.7 9s-1.3 6.5-3.7 9c-2.4-2.5-3.7-5.5-3.7-9S9.6 5.5 12 3z"/></svg><span>美洲区域高频问题</span></a>
+<a class="protocol-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/protocol-converter.html" title="协议转换" aria-label="协议转换"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>协议转换</span></a>
+<a class="lorawan-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/lorawan-packet-parser.html" title="LoRaWAN数据包解析" aria-label="LoRaWAN数据包解析"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>LoRaWAN数据包解析</span></a>
+<a class="d2d-link" href="https://1914439781charles-eng.github.io/tech-docs/tools/d2d-deploy-assistant.html" title="D2D部署助手" aria-label="D2D部署助手"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.4"/><rect x="13" y="13" width="8" height="7" rx="1.4"/><path d="M11 7.5h4a2 2 0 0 1 2 2v3.5M13 16.5H9a2 2 0 0 1-2-2V11"/></svg><span>D2D部署助手</span></a>
+</body>
+</html>
